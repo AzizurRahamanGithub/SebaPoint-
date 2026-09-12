@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "SebaPoint",
+    "slug": "sebapoint",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0D9125"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0D9125"
+      }
+    }
+  }
+}

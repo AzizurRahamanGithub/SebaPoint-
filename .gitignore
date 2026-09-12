@@ -1,0 +1,27 @@
+# Python
+.venv/
+venv/
+.myenv/
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# Secrets and local DB
+*.sqlite3
+db.sqlite3
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+npm-debug.*
+
+# Django
+staticfiles/
+media/
+
+# OS / editor
+.DS_Store
+.idea/
+config.bat

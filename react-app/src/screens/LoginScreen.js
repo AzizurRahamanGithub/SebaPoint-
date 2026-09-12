@@ -1,0 +1,133 @@
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { loginUser } from '../api/auth';
+import { getErrorMessage } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { colors } from '../theme';
+
+export default function LoginScreen({ navigation }) {
+  const { handleLogin } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSubmit() {
+    if (!email.trim() || !password) {
+      setError('Enter your email and password.');
+      return;
+    }
+
+    setIsLoading(true);
+    setError('');
+    try {
+      const data = await loginUser(email.trim(), password);
+      await handleLogin(data.access, {
+        user_id: data.user_id,
+        email: data.email,
+        username: data.username,
+        full_name: data.full_name,
+      });
+      navigation.goBack();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Login</Text>
+      <Text style={styles.subtitle}>Use your SebaPoint account</Text>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Email"
+        autoCapitalize="none"
+        keyboardType="email-address"
+        value={email}
+        onChangeText={setEmail}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="Password"
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+      />
+
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+
+      <Pressable style={styles.button} onPress={handleSubmit} disabled={isLoading}>
+        {isLoading ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.buttonText}>Login</Text>
+        )}
+      </Pressable>
+
+      <Pressable onPress={() => navigation.navigate('Register')}>
+        <Text style={styles.link}>New here? Create an account</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.bg,
+    padding: 16,
+    justifyContent: 'center',
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  subtitle: {
+    marginTop: 4,
+    marginBottom: 20,
+    color: colors.muted,
+  },
+  input: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    marginBottom: 12,
+    fontSize: 15,
+  },
+  button: {
+    backgroundColor: colors.primary,
+    borderRadius: 10,
+    paddingVertical: 13,
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 16,
+  },
+  link: {
+    marginTop: 18,
+    textAlign: 'center',
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  error: {
+    color: colors.danger,
+    marginBottom: 8,
+  },
+});
